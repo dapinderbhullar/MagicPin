@@ -307,7 +307,6 @@ def customer_plan(cat, m, t, c, now):
         when = None
     ask = "check availability"
     if k == "chronic_refill_due" and cat["slug"] != "pharmacies":
-        # Offline review draft only. Routing rejects the mismatched clinical purpose.
         hook = "A quick check about your visit" + (" on " + when if when else "")
         ask = "review your follow-up details"
     elif k == "chronic_refill_due":
@@ -439,5 +438,4 @@ def plan(cat, m, t, c=None, now=REFERENCE):
 
 
 def compose(category, merchant, trigger, customer=None):
-    """Offline draft only. Routing and permission checks live in engine.tick."""
     return plan(category, merchant, trigger, customer)[0]

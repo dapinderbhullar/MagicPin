@@ -1,5 +1,3 @@
-"""Read-only default checks and an explicit two-step staging exercise."""
-
 import json
 import sys
 import time

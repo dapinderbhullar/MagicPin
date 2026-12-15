@@ -1,5 +1,3 @@
-"""Run supplied simulator on disposable state, then score offline drafts separately."""
-
 import io
 import json
 import os
@@ -51,7 +49,6 @@ def run():
         results["replays"] = invoke(["simulate.py", "--replays"])
         ready = bool(judge.LLM_API_KEY or judge.LLM_PROVIDER == "ollama")
         if ready:
-            # Separate state for full evaluation, so replay STOP cannot affect scoring.
             from live import call
 
             call("teardown", {})

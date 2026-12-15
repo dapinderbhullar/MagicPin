@@ -1,5 +1,3 @@
-"""Optional constrained editor. Provider outputs are untrusted selections, never free text."""
-
 import hashlib
 import json
 import logging
@@ -8,7 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from threading import BoundedSemaphore
 from typing import Protocol
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from groq import Groq
 
 from policy import active, hindi
 from prompts import EDITOR
@@ -16,20 +14,10 @@ from prompts import EDITOR
 LOG = logging.getLogger("uvicorn.error")
 POOL = ThreadPoolExecutor(4)
 LIMIT = BoundedSemaphore(4)
-URLS = {
-    "groq": "https://api.groq.com/openai/v1/chat/completions",
-    "openai": "https://api.openai.com/v1/chat/completions",
-}
-DEFAULTS = {"groq": "llama-3.3-70b-versatile", "openai": "gpt-4o-mini"}
 
 
 class Provider(Protocol):
     def complete(self, messages: list, timeout: float) -> dict: ...
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
 
 
 def setting(key, default, lo, hi):
@@ -42,7 +30,7 @@ def setting(key, default, lo, hi):
 class ChatProvider:
     def __init__(self, name):
         self.name = name
-        self.model = os.getenv("VERA_LLM_MODEL") or DEFAULTS[name]
+        self.model = os.getenv("VERA_LLM_MODEL") or "llama-3.3-70b-versatile"
 
     def complete(self, messages, timeout):
         body = dict(
@@ -52,28 +40,21 @@ class ChatProvider:
             max_completion_tokens=int(setting("TOKENS", 320, 64, 512)),
             response_format={"type": "json_object"},
         )
-        req = Request(
-            URLS[self.name],
-            json.dumps(body).encode(),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + os.environ["VERA_LLM_API_KEY"],
-            },
-        )
-        with build_opener(NoRedirect).open(req, timeout=timeout) as resp:
-            raw = json.loads(resp.read(32768))
-        tokens = raw.get("usage", {}).get("total_tokens")
-        LOG.info(
-            "editor provider=%s tokens=%d",
-            self.name,
-            tokens if type(tokens) == int else 0,
-        )
-        return json.loads(raw["choices"][0]["message"]["content"])
+        with Groq(
+            api_key=os.environ["VERA_LLM_API_KEY"],
+            base_url="https://api.groq.com",
+            timeout=timeout,
+            max_retries=0,
+        ) as client:
+            response = client.chat.completions.create(**body)
+        tokens = response.usage.total_tokens if response.usage else 0
+        LOG.info("editor provider=%s tokens=%d", self.name, tokens or 0)
+        return json.loads(response.choices[0].message.content)
 
 
 def configured():
     name = os.getenv("VERA_LLM_PROVIDER", "off").lower()
-    if name in URLS and os.getenv("VERA_LLM_API_KEY", "").strip():
+    if name == "groq" and os.getenv("VERA_LLM_API_KEY", "").strip():
         return ChatProvider(name)
 
 
@@ -90,7 +71,6 @@ def options(a, cat, m, t, c, now):
         variants.append("Should we " + cta[9:])
     if hindi(m, c) and "YES / STOP" in cta:
         variants.append(cta.replace("YES / STOP", "Reply YES / STOP"))
-    # Only complete, approved statements may be selected. Names and private details stay local.
     statements = ["[event]"]
     if (
         not c

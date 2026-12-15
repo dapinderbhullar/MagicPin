@@ -24,7 +24,9 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Vera", lifespan=lifespan)
+app = FastAPI(
+    title="Vera", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
+)
 
 
 app.add_middleware(RequestBoundary)

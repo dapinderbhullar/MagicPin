@@ -1,5 +1,3 @@
-"""Render Postgres adapter. All statements are fixed application SQL."""
-
 from contextlib import contextmanager
 import sqlite3
 from pg8000 import dbapi

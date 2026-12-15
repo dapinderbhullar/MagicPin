@@ -1,5 +1,3 @@
-"""Isolated loopback verification of the production entry point."""
-
 import json
 import os
 import subprocess

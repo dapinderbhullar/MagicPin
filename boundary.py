@@ -1,5 +1,3 @@
-"""Bound requests before JSON decoding, including chunked bodies."""
-
 from fastapi.responses import JSONResponse
 
 

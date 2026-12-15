@@ -11,8 +11,6 @@ state/
 official/
 expanded/
 *.zip
-baseline.json
-BEFORE_AFTER.md
 official_judge_results.json
 evaluation.json
 submission.jsonl

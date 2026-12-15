@@ -1,5 +1,3 @@
-"""Versioned editorial instructions consumed by the local planner."""
-
 VERSION = "v2"
 EDITOR = {
     "dentists": "Use collegial clinical wording and preserve attribution.",
@@ -8,7 +6,6 @@ EDITOR = {
     "gyms": "Respect member autonomy and suggest a manageable next step.",
     "pharmacies": "Prefer precise stock checks and pharmacist confirmation.",
 }
-# Focus, decision to offer, concrete action for an accepted proposal.
 PLAYBOOK = {
     "dentists": (
         "patient enquiries",
