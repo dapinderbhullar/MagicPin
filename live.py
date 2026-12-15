@@ -39,6 +39,7 @@ def server(folder):
         os.environ,
         PORT="8080",
         VERA_LLM_PROVIDER="off",
+        VERA_POSTGRES_URL="",
         VERA_DB=str(Path(folder) / "test.db"),
         PYTHONUTF8="1",
         BOT_URL=URL,

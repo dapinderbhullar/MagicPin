@@ -5,11 +5,18 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
+POSTGRES = os.getenv("VERA_POSTGRES_URL")
 DB = Path(os.getenv("VERA_DB", "state/vera.sqlite3"))
 
 
 @contextmanager
 def transaction(write=True):
+    if POSTGRES:
+        from pgstore import postgres
+
+        with postgres(POSTGRES, write) as session:
+            yield session
+        return
     db = sqlite3.connect(DB, timeout=2)
     try:
         with db:
@@ -21,8 +28,16 @@ def transaction(write=True):
 
 
 def init():
-    if os.getenv("RENDER") == "true" and DB.resolve().parent != Path("/var/data"):
-        raise RuntimeError("Render requires VERA_DB on /var/data")
+    if POSTGRES:
+        from pgstore import SCHEMA
+
+        with transaction() as db:
+            for sql in SCHEMA.split(";"):
+                if sql.strip():
+                    db.execute(sql)
+        return
+    if os.getenv("RENDER") == "true":
+        raise RuntimeError("Set VERA_POSTGRES_URL from the Render database")
     DB.parent.mkdir(parents=True, exist_ok=True)
     with transaction(False) as db:
         if db.execute("PRAGMA user_version").fetchone()[0] > 1:
@@ -52,7 +67,7 @@ def put(db, x):
     else:
         stamp = datetime.now(UTC).isoformat().replace("+00:00", "Z")
         db.execute(
-            "INSERT OR REPLACE INTO contexts VALUES(?,?,?,?,?)",
+            "INSERT INTO contexts VALUES(?,?,?,?,?) ON CONFLICT(scope,id) DO UPDATE SET version=excluded.version,data=excluded.data,stamp=excluded.stamp",
             (*key, x.version, json.dumps(x.payload, allow_nan=False), stamp),
         )
     return dict(
@@ -78,4 +93,7 @@ def blocked(db, r):
 
 
 def save(db, key, state):
-    db.execute("INSERT OR REPLACE INTO chats VALUES(?,?)", (key, json.dumps(state)))
+    db.execute(
+        "INSERT INTO chats VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+        (key, json.dumps(state)),
+    )

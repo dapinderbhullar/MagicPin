@@ -101,6 +101,7 @@ class Safety(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(storage, "DB", Path(tmp) / "isolated.db"),
+            patch.object(storage, "POSTGRES", None),
         ):
             storage.init()
 

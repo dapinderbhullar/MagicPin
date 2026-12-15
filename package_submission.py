@@ -13,7 +13,7 @@ def build():
                 assert original.read(name) == (Path("official") / name).read_bytes(), (
                     name
                 )
-    sources = "bot boundary compare composer conversation dataset engine evaluation judge_run live llm models policy prompts simulate smoke storage test_deployment test_safety test_vera package_submission".split()
+    sources = "bot boundary compare composer conversation dataset engine evaluation judge_run live llm models policy prompts simulate smoke storage test_deployment test_safety test_vera package_submission pgstore".split()
     docs = "README PLAN OPERATIONS FINAL_AUDIT DEPLOYMENT_REPORT OFFICIAL_JUDGE_REPORT BEFORE_AFTER VERIFICATION".split()
     files = (
         [s + ".py" for s in sources]
@@ -32,7 +32,8 @@ def build():
     for f in files:
         text = Path(f).read_text(encoding="utf8")
         assert not re.search(
-            r"(?:gsk_|sk-|ghp_|AIza)[A-Za-z0-9_-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----", text
+            r"(?:gsk_|sk-|ghp_|AIza)[A-Za-z0-9_-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----",
+            text,
         ), f
         if f == ".env.example":
             assert not re.search(r"(?m)^\w*API_KEY=.+$", text)
@@ -49,4 +50,3 @@ def build():
 
 if __name__ == "__main__":
     build()
-

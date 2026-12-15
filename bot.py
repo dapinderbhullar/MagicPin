@@ -13,7 +13,7 @@ from composer import compose as compose
 from conversation import end, respond
 from engine import INVALID, tick
 from models import KEYS, Push, Reply, Tick
-from storage import init, put, transaction
+from storage import POSTGRES, init, put, transaction
 
 START = time.monotonic()
 
@@ -104,7 +104,8 @@ def proactive(x: Tick):
     if provider:
         jobs = {}
         with transaction(False) as db:
-            db.execute("BEGIN")
+            if not POSTGRES:
+                db.execute("BEGIN")
             tick(db, x, preview=jobs)
         edits = llm.batch(provider, jobs)
     with transaction() as db:
@@ -123,11 +124,13 @@ def reply(x: Reply):
 @app.post("/v1/teardown")
 def teardown():
     with transaction() as db:
-        db.execute("PRAGMA secure_delete=ON")
+        if not POSTGRES:
+            db.execute("PRAGMA secure_delete=ON")
         for table in ("contexts", "chats", "sends", "blocked"):
             db.execute(f"DELETE FROM {table}")
-    with transaction(False) as db:
-        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    if not POSTGRES:
+        with transaction(False) as db:
+            db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     return {"status": "ok"}
 
 

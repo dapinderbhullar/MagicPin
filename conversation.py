@@ -68,7 +68,7 @@ def respond(db, x):
     t = get(db, "trigger", state.get("trigger"))
     intent = classify(x.message)
     if intent == "stop":
-        db.execute("INSERT OR IGNORE INTO blocked VALUES(?)", (r,))
+        db.execute("INSERT INTO blocked VALUES(?) ON CONFLICT DO NOTHING", (r,))
     if blocked(db, r) or state.get("closed") or not m or not cat:
         return end("Closed, opted out or missing context")
     if x.customer_id and (not t or not consent(c, t, x.received_at)):

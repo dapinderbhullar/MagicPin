@@ -1,21 +1,24 @@
+databases:
+  - name: vera-state
+    plan: free
+    region: singapore
+    ipAllowList: []
 services:
   - type: web
     name: vera-merchant-assistant
     runtime: python
-    plan: starter
+    region: singapore
+    plan: free
     buildCommand: python -m pip install -r requirements.txt
     startCommand: python bot.py
     healthCheckPath: /v1/healthz
-    numInstances: 1
-    disk:
-      name: vera-state
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: "3.14.7"
-      - key: VERA_DB
-        value: /var/data/vera.sqlite3
+      - key: VERA_POSTGRES_URL
+        fromDatabase:
+          name: vera-state
+          property: connectionString
       - key: VERA_LLM_PROVIDER
         value: "off"
       - key: TEAM_NAME

@@ -99,10 +99,12 @@ def tick(db, x, *, preview=None, edits=None):
                     continue
                 if key in edits and not evaluate(edits[key], cat, m, t, c, x.now)[1]:
                     a = edits[key]
-            db.execute(
-                "INSERT INTO sends VALUES(?,?,?,?)",
+            inserted = db.execute(
+                "INSERT INTO sends VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                 (tid, r, t["suppression_key"], a["body"]),
             )
+            if not inserted.rowcount:
+                continue
         except INVALID + (sqlite3.IntegrityError,):
             continue
         save(

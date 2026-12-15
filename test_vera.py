@@ -62,6 +62,8 @@ class Units(unittest.TestCase):
 
     def test_versions(self):
         with tempfile.TemporaryDirectory() as tmp:
+            self.addCleanup(setattr, storage, "POSTGRES", storage.POSTGRES)
+            storage.POSTGRES = None
             old = storage.DB
             self.addCleanup(setattr, storage, "DB", old)
             storage.DB = Path(tmp) / "test.db"
