@@ -1,17 +1,9 @@
-# Render readiness
+# Vera on Render Free
 
-**Public origin unavailable. No deployment or public HTTPS checks have been completed.** No linked Git remote, hosting credential or populated team identity was available in this workspace. No billing action has been taken.
+The public service uses Render Free web compute and a separate Free PostgreSQL database in Singapore. The deployment uses [dapinderbhullar/MagicPin](https://github.com/dapinderbhullar/MagicPin) on main with a Render Blueprint. The initial hosted build a21787e passed. No paid disk, provider key or payment method was added. The actual submission origin and post-restart measurements are recorded in the local release report to avoid advertising unauthenticated write endpoints in the repository.
 
-The Blueprint retains a single Starter Python service and a 1 GB persistent disk. The build installs requirements.txt and python bot.py launches one Uvicorn process on 0.0.0.0 at PORT. /v1/healthz is the probe. /var/data/vera.sqlite3 and its WAL reside under the configured mount. Startup rejects a different Render directory and unsupported schema versions. This validates the configured path, not the actual cloud mount. Verify the attached volume in Render. No new dependencies are required for optional model access.
+The live service returned 200 for health and the seven metadata fields. The public seed exercise injected the original dentist, merchant and research event at the supplied simulated time. It checked the template, sender and conversation ID, confirmed a second tick was empty and obtained the expected wait decision. Initial maximum times in ms were health 11737.1 including first startup, metadata 420.2, context 496.1, tick 626.4 and reply 838.6.
 
-[Render pricing](https://render.com/pricing) lists $7/month for Starter compute and $0.25/GB per month for SSD storage. Check the final quote, workspace charges and usage before confirming. [Disk documentation](https://render.com/docs/disks) explains the single-instance and deployment downtime constraints.
+Free Postgres expires January 14, 2027. External database access is disabled. The web service uses VERA_POSTGRES_URL from the Blueprint. Hosted startup fails closed if that variable is missing. For local development the default remains SQLite WAL. Render Free web instances can sleep after 15 minutes without inbound traffic. Visit /v1/healthz shortly before judging because a cold start may exceed the 30-second timeout. The workspace shares 750 monthly free instance hours across its web services. See [free tier limits](https://render.com/docs/free).
 
-| Method and route | Local seed maximum ms | Local restart maximum ms | Public |
-|---|---:|---:|---|
-| GET /v1/healthz | 26.2 | 23.3 | Pending |
-| GET /v1/metadata | 12.9 | 29.4 | Pending identity |
-| POST /v1/context | 32.9 | 2.6 | Pending |
-| POST /v1/tick | 33.3 | 30.0 | Pending |
-| POST /v1/reply | 39.1 | 46.3 | Pending |
-
-The local seed run pushed official category, merchant and research trigger records. The restart run checked counts, duplicate suppression, the original JIDA conversation and malformed-context rejection. The missing identity gate was disabled only in the isolated local test. Production smoke requires identity and HTTPS. See OPERATIONS.md for the staging sequence.
+Use only synthetic challenge records. The contract does not authenticate writes or teardown. After judging, confirm teardown, remove retained data and retire the service.
