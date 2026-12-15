@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: vera-merchant-assistant
+    runtime: python
+    plan: starter
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /v1/healthz
+    numInstances: 1
+    disk:
+      name: vera-state
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.7"
+      - key: VERA_DB
+        value: /var/data/vera.sqlite3
+      - key: VERA_LLM_PROVIDER
+        value: "off"
+      - key: TEAM_NAME
+        sync: false
+      - key: TEAM_MEMBERS
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: SUBMITTED_AT
+        sync: false
